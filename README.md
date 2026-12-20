@@ -69,4 +69,4 @@ sw.js                 uso sem internet
 test/logica.test.js   testes das contas
 ```
 
-Projeto independente, sem vínculo com a Uber ou a 99.
+Projeto independente, sem vínculo com a Uber ou a 99. Código sob a [licença MIT](LICENSE).
