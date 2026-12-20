@@ -2,7 +2,7 @@
 
 App web para motoristas que dirigem com Uber e 99. Mostra quanto falta para a meta do dia, separa os ganhos de cada app e indica quais regiões renderam mais por hora no histórico do próprio motorista.
 
-**[Abrir o app](https://nicolasnovais.github.io/copiloto-ganhos/)** · **[Ver com dados de exemplo](https://nicolasnovais.github.io/copiloto-ganhos/?demo)**
+**[Abrir o app](https://nicolasnovais.github.io/copiloto-ganhos/)** · **[Ver com dados de exemplo](https://nicolasnovais.github.io/copiloto-ganhos/?demo)** · **[Manual de uso (PDF)](https://nicolasnovais.github.io/copiloto-ganhos/docs/manual.pdf)**
 
 ![Três telas do app: turno aberto, ganhos por app e construção da meta](docs/capa.png)
 
