@@ -17,7 +17,7 @@ App web para motoristas que dirigem com Uber e 99. Mostra quanto falta para a me
 | **Carro**   | Compara carro próprio e de locadora, com todos os custos                |
 | **Meta**    | Monta a meta com itens livres e mostra quanto cada hora precisa render  |
 
-O app também mede os km pelo GPS, avisa do rodízio de São Paulo, funciona sem internet depois da primeira visita, exporta CSV e faz backup.
+O menu fica na lateral esquerda e aparece pelo botão do topo. O app também mede os km pelo GPS, avisa do rodízio de São Paulo, funciona sem internet depois da primeira visita, exporta CSV e faz backup.
 
 | Agora                         | Ganhos                          | Carro                         | Meta                        |
 | ----------------------------- | ------------------------------- | ----------------------------- | --------------------------- |
@@ -62,7 +62,7 @@ npm test
 
 ```
 index.html            estrutura da página
-css/estilo.css        visual, com tema claro e escuro
+css/estilo.css        visual escuro, pensado para o uso no carro
 js/logica.js          contas puras, sem acesso à tela
 js/app.js             telas, armazenamento e GPS
 sw.js                 uso sem internet

@@ -8,7 +8,7 @@
       content="App web gratuito para motoristas de aplicativo: meta do dia, ganho por hora, melhores regiões e custo real por km."
     />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#0f3d30" />
+    <meta name="theme-color" content="#0c0d10" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"
@@ -27,12 +27,17 @@
     <link rel="apple-touch-icon" href="icones/icone-192.png" />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap"
     />
     <link rel="stylesheet" href="css/estilo.css" />
   </head>
   <body>
     <main id="tela"></main>
+    <header>
+      <button id="abre" data-a="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"></button>
+      <h1 id="titulo"></h1>
+    </header>
+    <button id="veu" data-a="menu" tabindex="-1" aria-label="Fechar menu"></button>
     <nav id="nav" aria-label="Telas"></nav>
     <dialog id="folha"></dialog>
     <div id="toast" role="status" hidden></div>

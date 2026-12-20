@@ -1,5 +1,5 @@
 // Rede primeiro; cópia guardada quando estiver sem internet.
-const C = 'copiloto-2',
+const C = 'copiloto-3',
   ARQ = [
     './',
     'index.html',

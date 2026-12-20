@@ -236,21 +236,18 @@ const TELAS = [
   ['resumo', 'Ganhos'],
   ['carro', 'Carro'],
   ['meta', 'Meta'],
+  ['ajustes', 'Ajustes'],
 ];
-const existe = (h) => h === 'historico' || h === 'ajustes' || TELAS.some((t) => t[0] === h);
+const existe = (h) => h === 'historico' || TELAS.some((t) => t[0] === h);
 let tela = existe(location.hash.slice(1)) ? location.hash.slice(1) : 'agora',
   calc = { val: '18', ate: '1,5', km: '6,5', min: '27' },
   todos = false;
 const nReg = (i) => S.c.reg[i] ?? 'Região';
 const chips = (sel) =>
   `<div class="chips">${S.c.reg.map((r, i) => `<button data-a="reg" data-v="${i}" aria-pressed="${i === sel}">${esc(r)}</button>`).join('')}</div>`;
-const CARRO =
-  '<rect x="10" y="3" width="10" height="6" rx="2" fill="#000"/><rect x="42" y="3" width="10" height="6" rx="2" fill="#000"/><rect x="10" y="31" width="10" height="6" rx="2" fill="#000"/><rect x="42" y="31" width="10" height="6" rx="2" fill="#000"/><rect x="3" y="6" width="56" height="28" rx="9" fill="#fff" stroke="#22262b"/><path d="M40 9q8 11 0 22l-7-3V12zM15 11l7 3v12l-7 3q-4-9 0-18z" fill="#33424f"/><path d="M22 13h11v14H22z" fill="#dfe5ea"/><path d="M56 11v4M56 25v4" stroke="#ffb300" stroke-width="4" stroke-linecap="round"/><path d="M5 12v3M5 25v3" stroke="#d7322b" stroke-width="3" stroke-linecap="round"/>';
 function vHojeApps() {
   const x = porApp(S.b, Date.now()).hoje;
-  return card(
-    `<h2>Hoje em cada app</h2><div class="trio cent"><div><span><i class="cu"></i>Uber</span><b>${rs(x.uber, 2)}</b></div><div><span><i class="cn"></i>99</span><b>${rs(x.n99, 2)}</b></div><div class="soma"><span>Uber + 99</span><b>${rs(x.total, 2)}</b></div></div>`,
-  );
+  return `<div class="lin"><div><span><i class="cu"></i>Uber</span><b>${rs(x.uber, 2)}</b></div><div><span><i class="cn"></i>99</span><b>${rs(x.n99, 2)}</b></div><div class="soma"><span>Juntos hoje</span><b>${rs(x.total, 2)}</b></div></div>`;
 }
 function vAgora() {
   const t = Date.now(),
@@ -271,17 +268,19 @@ function vAgora() {
         ? `Rodízio agora para a sua placa, até ${rz.b}h. Evite o centro expandido.`
         : `Hoje é seu rodízio, das ${rz.a}h às ${rz.b}h. Confira se não está suspenso.`,
     );
-  return `<section class="sign"><div class="in"><div class="row sb"><h1>${b ? esc(nReg(b.reg)) : 'Meta de hoje'}</h1><button class="red" data-a="ir" data-v="ajustes" aria-label="Ajustes">${icone('ajustes')}</button></div>
- <div><p class="mut">${b ? 'Turno aberto' : dataL(t)}. ${m.meta == null ? 'Com estes custos, a conta não fecha' : falta ? (m.ganho ? 'Falta para a meta de hoje' : 'Fazer hoje, somando Uber e 99') : 'Meta de hoje batida. Você fez'}</p><p class="big">${m.meta == null ? '—' : rs(falta || m.ganho)}</p></div>
- <div class="road" role="img" aria-label="${Math.round(p * 100)}% da meta de hoje"><i></i><u style="width:${10 + p * 82}%"></u><svg style="left:${10 + p * 82}%" viewBox="0 0 62 40">${CARRO}</svg><em>Meta ${m.meta == null ? '' : rs(m.meta)}</em></div>
- <div class="figs"><div><b id="tempo">${hm(m.tempo)}</b><span>${m.meta == null ? 'hoje' : 'de ' + hm(m.horas * H) + ' previstas'}</span></div><div><b>${m.rh == null ? '—' : rs(m.rh)}</b><span>por hora hoje</span></div><div><b id="km">${m.temKm ? nm(m.km) : '—'}</b><span>km hoje</span></div></div>
- ${b ? `<button class="go" data-a="valores">Atualizar ganhos</button><div class="row"><button data-a="trocar" style="flex:1">Trocar região</button><button data-a="encerrar" style="flex:1">Encerrar turno</button></div><p class="mut">Mexa no app só com o carro parado. <span id="gps">${esc(gpsTxt)}</span></p>` : `<button class="go" data-a="iniciar">Iniciar turno</button>`}</div></section>
- <section class="in">${DEMO ? '<div class="note y row sb"><span>Você está vendo dados de exemplo.</span><button data-a="sair">Usar com meus dados</button></div>' : !S.c.upd && !S.b.length ? '<div class="note"><p>A meta e os custos começam com valores de exemplo. Troque pelos seus antes do primeiro turno.</p><div class="row" style="margin-top:10px"><button data-a="ir" data-v="meta">Construir minha meta</button><button data-a="ir" data-v="carro">Informar custos do carro</button><button data-a="demo">Ver com dados de exemplo</button></div></div>' : ''}${al.map((a) => `<p class="note y">${esc(a)}</p>`).join('')}
+  const arco = 'M22 112a72 72 0 1 1 136 0',
+    pct = Math.round(p * 100);
+  return `<section class="sign"><div class="in"><div class="row sb"><h2>${b ? esc(nReg(b.reg)) : dataL(t)}</h2><span class="${b ? 'vivo' : 'mut'}">${b ? 'Turno aberto' : 'Sem turno aberto'}</span></div>
+ <div class="painel"><svg viewBox="10 8 160 112" role="img" aria-label="${pct}% da meta de hoje"><path d="${arco}"/>${pct ? `<path class="cheio" d="${arco}" pathLength="100" stroke-dasharray="${pct} 200"/>` : ''}</svg>
+ <div><p class="big">${m.meta == null ? '—' : rs(m.ganho)}</p><p class="mut">${m.meta == null ? 'A conta não fecha com estes custos' : falta ? `faltam ${rs(falta)} de ${rs(m.meta)}` : `meta de ${rs(m.meta)} batida`}</p></div></div>
+ <div class="figs"><div><b id="tempo">${hm(m.tempo)}</b><span>${m.meta == null ? 'na rua' : 'de ' + hm(m.horas * H)}</span></div><div><b>${m.rh == null ? '—' : rs(m.rh)}</b><span>por hora</span></div><div><b id="km">${m.temKm ? nm(m.km) : '—'}</b><span>km</span></div></div>
+ ${b ? `<button class="go" data-a="valores">Atualizar ganhos</button><div class="row"><button data-a="trocar" style="flex:1">Trocar região</button><button data-a="encerrar" style="flex:1">Encerrar turno</button></div><p class="mut">Mexa só com o carro parado. <span id="gps">${esc(gpsTxt)}</span></p>` : `<button class="go" data-a="iniciar">Iniciar turno</button>`}</div></section>
+ <section class="in">${DEMO ? '<div class="note row sb"><span>Dados de exemplo.</span><button data-a="sair">Usar os meus</button></div>' : !S.c.upd && !S.b.length ? '<div class="note"><p>Os valores iniciais são exemplos. Coloque os seus.</p><div class="row" style="margin-top:10px"><button data-a="ir" data-v="meta">Minha meta</button><button data-a="ir" data-v="carro">Meu carro</button><button data-a="demo">Ver exemplo</button></div></div>' : ''}${al.map((a) => `<p class="note y">${esc(a)}</p>`).join('')}
  ${pend.length ? `<div class="note row sb"><span>${pend.length === 1 ? '1 bloco sem ganhos lançados.' : pend.length + ' blocos sem ganhos lançados.'}</span><button data-a="editar" data-v="${esc(pend.at(-1).id)}">Preencher</button></div>` : ''}
  ${vHojeApps()}
- <div class="card"><h2>Este mês: ${rs(m.feito)} de ${rs(m.preciso)}</h2><div class="bar"><i style="width:${m.preciso ? Math.max(0, Math.min(100, (m.feito / m.preciso) * 100)) : 100}%"></i></div>
- <p class="mut">Já sem combustível${S.c.carro === 'Próprio' ? ' e manutenção' : ''}. O alvo soma ${rs(S.c.meta)} da sua meta e ${rs(S.c.fixo)} de custos fixos do carro ${S.c.carro === 'Próprio' ? 'próprio' : 'de locadora'}${m.frac < 1 ? `, na proporção de quem começou no dia ${m.d0}` : ''}. Conta com ${m.restam} ${m.restam === 1 ? 'dia' : 'dias'} de trabalho até o fim do mês.</p>
- <p class="mut">${m.av.minha ? `Previsão pela sua média: ${rs(m.av.rh)} por hora.` : `Previsão de ${rs(m.av.rh)} por hora. Passa a usar a sua média quando os dias anteriores somarem 10 horas.`}</p></div>
+ <div class="card"><div class="row sb"><h2>Este mês</h2><span><b>${rs(m.feito)}</b> de ${rs(m.preciso)}</span></div><div class="bar"><i style="width:${m.preciso ? Math.max(0, Math.min(100, (m.feito / m.preciso) * 100)) : 100}%"></i></div>
+ <details><summary>Como a conta é feita</summary><p class="mut">Já sem combustível${S.c.carro === 'Próprio' ? ' e manutenção' : ''}. O alvo soma ${rs(S.c.meta)} da sua meta e ${rs(S.c.fixo)} de custos fixos do carro ${S.c.carro === 'Próprio' ? 'próprio' : 'de locadora'}${m.frac < 1 ? `, na proporção de quem começou no dia ${m.d0}` : ''}. Conta com ${m.restam} ${m.restam === 1 ? 'dia' : 'dias'} de trabalho até o fim do mês.</p>
+ <p class="mut">${m.av.minha ? `Previsão pela sua média: ${rs(m.av.rh)} por hora.` : `Previsão de ${rs(m.av.rh)} por hora. Passa a usar a sua média quando os dias anteriores somarem 10 horas.`}</p></details></div>
  <p class="mut" id="estado">${txtEstado()}</p></section>`;
 }
 function vOnde() {
@@ -302,22 +301,24 @@ function vOnde() {
         : R.nivel === 1
           ? `${nomeFaixa(fx)}, em qualquer dia`
           : 'todos os horários',
-    col = FAIXAS.slice(0, -1);
-  return `<section class="in"><h1>Onde ir agora</h1>${
+    col = FAIXAS.slice(0, -1)
+      .map((_, i) => i)
+      .filter((i) => F.some((f) => f.fx === i));
+  return `<section class="in">${
     R.r.length
       ? `<p class="mut">Seu histórico: ${q}.${R.nivel ? ' Ainda faltam dados para este dia e horário exatos.' : ''}</p>
  <div class="card">${R.r.map((x, i) => `<div class="rank${i ? '' : ' top'}"><b>${esc(nReg(x.reg))}</b><b>${rs(x.rh)}/h</b><div class="bar"><i style="width:${(x.rh / mx) * 100}%"></i></div><span class="mut">${nm(x.h)} h no histórico${x.h < 5 ? ', poucos dados' : ''}</span></div>`).join('')}</div>
  <p class="note">Regiões com poucas horas pesam menos na ordem. Compare com o mapa de demanda da Uber e da 99: este app não enxerga a procura da cidade ao vivo.</p>
- <div class="card"><h2>R$ por hora em cada horário</h2><div class="scroll"><table><thead><tr><th>Região</th>${col.map((_, i) => `<th>${nomeFaixa(i)}</th>`).join('')}</tr></thead><tbody>${regs
+ <div class="card"><h2>R$ por hora em cada horário</h2><div class="scroll"><table><thead><tr><th>Região</th>${col.map((i) => `<th>${nomeFaixa(i)}</th>`).join('')}</tr></thead><tbody>${regs
    .map(
      (r) =>
        `<tr><th>${esc(nReg(r))}</th>${col
-         .map((_, i) => {
+         .map((i) => {
            const x = M[r + '-' + i];
            if (!x) return '<td></td>';
            const v = x.g / x.h,
              a = hi > lo ? (v - lo) / (hi - lo) : 0.5;
-           return `<td class="${x.h < 5 ? 'few' : ''}" style="background:color-mix(in srgb,var(--y) ${a > 0.5 ? 90 : a > 0.25 ? 35 : 12}%,var(--soft));${a > 0.5 ? 'color:#14201b' : ''}">${Math.round(v)}</td>`;
+           return `<td class="${x.h < 5 ? 'few' : ''}" style="background:color-mix(in srgb,var(--y) ${a > 0.5 ? 90 : a > 0.25 ? 35 : 12}%,var(--soft));${a > 0.5 ? 'color:#0c0d10' : ''}">${Math.round(v)}</td>`;
          })
          .join('')}</tr>`,
    )
@@ -328,7 +329,7 @@ function vOnde() {
   }</section>`;
 }
 function vCorrida() {
-  return `<section class="in"><h1>Vale a corrida?</h1><p class="mut">Use parado. Os números iniciais são um exemplo.</p>
+  return `<section class="in"><p class="mut">Use parado. Os números iniciais são um exemplo.</p>
  <div class="card g2">${[
    ['val', 'Valor (R$)'],
    ['min', 'Minutos no total'],
@@ -358,7 +359,7 @@ function vHist() {
     L = todos ? T : T.slice(0, 150),
     g = {};
   for (const b of L) (g[chave(b.ini)] ??= []).push(b);
-  return `<section class="in"><div class="row sb"><h1>Ganhos</h1><button data-a="novo">Adicionar bloco</button></div>${segGanhos()}<div id="lista" class="card">
+  return `<section class="in">${segGanhos()}<button class="w" data-a="novo">Adicionar bloco</button><div id="lista" class="card">
  ${
    L.length
      ? Object.values(g)
@@ -403,14 +404,14 @@ function vResumo() {
     pc = (x) => Math.round((x / r.total) * 100);
   const seg = (ac, sel, ops) =>
     `<div class="seg">${ops.map(([v, l]) => `<button data-a="${ac}" data-v="${v}" aria-pressed="${String(v) === String(sel)}">${l}</button>`).join('')}</div>`;
-  const topo = `<h1>Ganhos</h1>${segGanhos()}${vPorApp()}<h2>Detalhe do período</h2>${seg('app', app, Object.entries(APPS))}${seg(
+  const topo = `${segGanhos()}${vPorApp()}<div class="filtros">${seg('app', app, Object.entries(APPS))}${seg(
     'dias',
     n,
     [
       [7, '7 dias'],
       [30, '30 dias'],
     ],
-  )}`;
+  )}</div>`;
   if (!total)
     return `<section class="in">${topo}<p>Nenhum ganho ${junto ? '' : `da ${APPS[app]} `}lançado neste período. Ele aparece aqui assim que você salvar o primeiro.</p></section>`;
   const va = antes > 0 ? total / antes - 1 : null,
@@ -424,18 +425,15 @@ function vResumo() {
   const figs = junto
     ? fig(rs(r.sobra), 'depois do custo por km') +
       fig(r.rh == null ? '—' : rs(r.rh, 2), 'por hora') +
-      fig(r.rkm == null ? '—' : rs(r.rkm, 2), 'por km') +
-      fig(nm(r.h) + ' h', 'trabalhadas') +
-      fig(nm(r.km, 0) + ' km', 'rodados') +
-      fig(com, (com === 1 ? 'dia' : 'dias') + ' com ganho')
+      fig(r.rkm == null ? '—' : rs(r.rkm, 2), 'por km')
     : fig(pc(total) + '%', 'do total dos dois') +
       fig(rs(total / com), 'em média por dia com ganho') +
       fig(com, (com === 1 ? 'dia' : 'dias') + ' com ganho');
   return `<section class="in">${topo}<div class="card"><div><p class="mut">${junto ? 'Uber + 99' : APPS[app]}, bruto em ${n} dias</p><p class="big">${rs(total)}</p>${va == null ? '' : `<p class="mut">${Math.abs(va) < 0.005 ? 'Igual aos' : `${Math.round(Math.abs(va) * 100)}% ${va > 0 ? 'a mais' : 'a menos'} que nos`} ${n} dias anteriores</p>`}</div>
  <div class="figs est">${figs}</div></div>
- ${junto ? '' : '<p class="mut">Horas e km aparecem em Juntos, porque os dois apps ficam ligados ao mesmo tempo.</p>'}
+ ${junto ? '' : '<p class="mut">Horas e km ficam em Juntos: os dois apps rodam ao mesmo tempo.</p>'}
  <div class="card"><div class="row sb"><h2>Ganho por dia</h2>${junto ? `<span class="leg"><i class="cu"></i>Uber ${pc(r.uber)}% <i class="cn"></i>99 ${100 - pc(r.uber)}%</span>` : ''}</div>
- <p class="mut" id="lido" aria-live="polite">Melhor dia: ${dataL(r.dias[melhor].data)}, ${rs(vals[melhor])}. Toque em um dia para ver o valor.</p>
+ <p class="mut" id="lido" aria-live="polite">Melhor dia: ${dataL(r.dias[melhor].data)}, ${rs(vals[melhor])}. </p>
  <div class="dias">${r.dias
    .map((d, i) => {
      const col = (k, cor) =>
@@ -443,7 +441,7 @@ function vResumo() {
      return `<button data-a="dia" data-v="${i}" aria-label="${dataL(d.data)}: ${rs(vals[i])}"><span class="col">${col('n99', 'cn')}${col('uber', 'cu')}</span><small>${n === 7 || (n - 1 - i) % 7 === 0 ? rot(d) : ''}</small></button>`;
    })
    .join('')}</div>
- <details><summary>Ver dia a dia em tabela</summary><table class="tab"><thead><tr><th>Dia</th><th>Uber</th><th>99</th><th>Juntos</th></tr></thead><tbody>${r.dias
+ <details><summary>Ver dia a dia</summary>${junto ? `<p class="mut">${nm(r.h)} horas, ${nm(r.km, 0)} km e ${com} ${com === 1 ? 'dia' : 'dias'} com ganho.</p>` : ''}<table class="tab"><thead><tr><th>Dia</th><th>Uber</th><th>99</th><th>Juntos</th></tr></thead><tbody>${r.dias
    .slice()
    .reverse()
    .filter((d) => d.uber + d.n99)
@@ -471,6 +469,7 @@ for (const ev of ['pointerover', 'focusin'])
   });
 // Traços de 24 × 24, no mesmo peso.
 const ICONES = {
+  menu: 'M4 7h16M4 12h16M4 17h10',
   agora: 'M4 18a8 8 0 1 1 16 0M12 18l4-6',
   onde: 'M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
   corrida: 'M5 12.5l4.5 4.5L19 7',
@@ -480,13 +479,14 @@ const ICONES = {
   ajustes: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM9 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
 };
 const icone = (k) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONES[k]}"/></svg>`;
+$('abre').innerHTML = icone('menu');
 const card = (h, c = '') => `<div class="card ${c}">${h}</div>`;
 function vMeta() {
   const c = S.c,
     p = planoMeta(c),
     cheio = c.itens.length >= MAX_ITENS,
     limite = p.horasSemana > 60;
-  return `<section class="in"><h1>Construir minha meta</h1><p class="mut">Tudo aqui é editável. Crie, renomeie ou remova itens; o app soma e recalcula.</p>
+  return `<section class="in">
  ${card(`<label for="m-nome">Nome da meta<input id="m-nome" maxlength="40" value="${esc(c.nome)}"></label>
   <div class="itens">${c.itens
     .map(
@@ -496,7 +496,7 @@ function vMeta() {
     .join('')}</div>
   ${cheio ? `<p class="mut">Limite de ${MAX_ITENS} itens.</p>` : '<button class="w" data-a="somar">Adicionar item</button>'}
   <div class="total"><span>${esc(c.nome || 'Total')}</span><b>${rs(c.meta)}</b><span>por mês, livres</span></div>`)}
- ${card(`<h2>Sua jornada</h2><div class="g2"><label for="a-dias">Dias por semana<input id="a-dias" data-c="dias" inputmode="decimal" value="${txt(c.dias)}"></label><label for="a-horasDia">Horas por dia<input id="a-horasDia" data-c="horasDia" inputmode="decimal" value="${txt(c.horasDia)}"></label></div>`)}
+ ${card(`<h2>Sua jornada</h2><div class="campos"><label for="a-dias">Dias por semana<input id="a-dias" data-c="dias" inputmode="decimal" value="${txt(c.dias)}"></label><label for="a-horasDia">Horas por dia<input id="a-horasDia" data-c="horasDia" inputmode="decimal" value="${txt(c.horasDia)}"></label></div>`)}
  ${
    c.meta
      ? `${card(
@@ -507,12 +507,11 @@ function vMeta() {
          }</p>${limite || (!p.cabe && p.horasDiaPrecisa * c.dias > 60) ? '<p>Mais de 60 horas por semana é jornada pesada. Reduza itens ou custos antes de aumentar as horas.</p>' : ''}`,
          'escuro',
        )}
- ${card(`<h2>Quanto fazer, somando Uber e 99</h2><div class="trio"><div><span>Por dia</span><b>${rs(p.dia)}</b></div><div><span>Por semana</span><b>${rs(p.semana)}</b></div><div><span>Por mês</span><b>${rs(p.bruto)}</b></div></div>
+ ${card(`<h2>Quanto fazer com Uber e 99</h2><div class="trio"><div><span>Por dia</span><b>${rs(p.dia)}</b></div><div><span>Por semana</span><b>${rs(p.semana)}</b></div><div><span>Por mês</span><b>${rs(p.bruto)}</b></div></div>
   <div class="pilha" role="img" aria-label="${rs(c.meta)} livres e ${rs(p.carro)} do carro"><i class="livre" style="flex:${c.meta}"></i><i class="custo" style="flex:${p.carro}"></i></div>
-  <p class="leg"><i class="livre"></i>${rs(c.meta)} livres <i class="custo"></i>${rs(p.carro)} do carro</p><p class="mut">O carro soma custos fixos, combustível e manutenção nessa jornada.</p><button class="w" data-a="ir" data-v="carro">Ver custos do carro</button>`)}`
+  <p class="leg"><i class="livre"></i>${rs(c.meta)} livres <i class="custo"></i>${rs(p.carro)} do carro</p><p class="mut">O carro soma custos fixos, combustível e manutenção nessa jornada.</p>`)}`
      : '<p>Coloque um valor em pelo menos um item para ver o plano.</p>'
- }
- <button class="w" data-a="ir" data-v="ajustes">Abrir ajustes</button></section>`;
+ }</section>`;
 }
 const CATS = {
   proprio: ['Próprio', 'Carro próprio e custos fixos'],
@@ -576,21 +575,22 @@ function vCarro() {
       : Math.abs(a - b) < 0.5
         ? 'Os dois pedem praticamente a mesma jornada.'
         : `O carro ${a < b ? 'próprio' : 'de locadora'} pede ${isFinite(a) && isFinite(b) ? nm(Math.abs(a - b), 0) + ' horas a menos por semana.' : 'menos. O outro não alcança a meta com estes valores.'}`;
-  return `<section class="in"><h1>Carro</h1><div class="seg">${[
-    ['proprio', 'Carro próprio'],
-    ['locadora', 'Carro de locadora'],
-  ]
-    .map(([k, l]) => `<button data-a="ver" data-v="${k}" aria-pressed="${k === cat}">${l}</button>`)
-    .join('')}</div>
- <div class="card"><h2>${CATS[cat][1]}</h2>
- <div class="figs est"><div><b>${rs(r.fixo)}</b><span>fixo por mês</span></div><div><b>${rs(r.porKm, 2)}</b><span>por km rodado</span></div><div><b>${hs(r.paga)}</b><span>por semana só para pagar o carro</span></div></div>
+  return `<section class="in">
+ <div class="card"><h2>Horas por semana para ${rs(c.meta)} por mês</h2>
+ ${['proprio', 'locadora'].map((k) => `<div class="rank${k === uso ? ' top' : ''}"><b>${k === 'proprio' ? 'Próprio' : 'Locadora'}${k === uso ? ' <small>em uso</small>' : ''}</b><b>${hs(R[k].horas)}</b><div class="bar"><i style="width:${isFinite(R[k].horas) ? (R[k].horas / mx) * 100 : 100}%"></i></div><span class="mut">${isFinite(R[k].horas) ? `${rs(R[k].bruto)} brutos por mês${R[k].horas > 72 ? ', jornada inviável' : R[k].horas > 60 ? ', jornada pesada' : ''}` : 'O custo por hora passa do ganho'}</span></div>`).join('')}
+ <p>${fim}</p></div>
+ <div class="seg">${[
+   ['proprio', 'Próprio'],
+   ['locadora', 'De locadora'],
+ ]
+   .map(([k, l]) => `<button data-a="ver" data-v="${k}" aria-pressed="${k === cat}">${l}</button>`)
+   .join('')}</div>
+ <h2>${CATS[cat][1]}</h2>
+ <div class="figs est"><div><b>${rs(r.fixo)}</b><span>fixo por mês</span></div><div><b>${rs(r.porKm, 2)}</b><span>por km</span></div><div><b>${hs(r.paga)}</b><span>na semana para pagar o carro</span></div></div>
  ${r.extra > 0 ? `<p class="note">Para a sua meta, você rodaria ${isFinite(r.km) ? 'cerca de ' + nm(r.km, 0) + ' km por semana' : 'bem mais que a franquia'}. O excedente soma ${rs(r.extra)} por mês e já entra nas metas.</p>` : ''}
- ${cat === uso ? '<p class="mut">Este é o carro usado nas suas metas.</p>' : `<button class="go" data-a="usar" data-v="${cat}">Usar este carro nas metas</button>`}</div>
- ${CUSTOS[cat].map(([t, l]) => `<div class="card"><h2>${t}</h2><div class="campos">${l.map(([k, n, s]) => `<label for="k-${cat}-${k}">${n}${s ? `<small>${s}</small>` : ''}<input id="k-${cat}-${k}" data-k="${k}" data-cat="${cat}" inputmode="decimal" value="${txt(x[k])}"></label>`).join('')}</div></div>`).join('')}
- <div class="card"><label for="a-comb">Combustível (R$ por litro)<small>Vale para os dois carros.</small><input id="a-comb" data-c="comb" inputmode="decimal" value="${txt(c.comb)}"></label></div>
- <div class="card"><h2>Horas por semana para levar ${rs(c.meta)} por mês</h2>
- <div>${['proprio', 'locadora'].map((k) => `<div class="rank${k === uso ? ' top' : ''}"><b>${k === 'proprio' ? 'Próprio' : 'Locadora'}</b><b>${hs(R[k].horas)}</b><div class="bar"><i style="width:${isFinite(R[k].horas) ? (R[k].horas / mx) * 100 : 100}%"></i></div><span class="mut">${isFinite(R[k].horas) ? `${rs(R[k].bruto)} brutos por mês${R[k].horas > 72 ? ', jornada inviável' : R[k].horas > 60 ? ', jornada pesada' : ''}` : 'O custo por hora passa do ganho'}</span></div>`).join('')}</div>
- <p>${fim}</p><p class="mut">Conta com ${rs(c.rh)} por hora e ${nm(c.kmh)} km por hora, iguais para os dois. Mude em Ajustes.</p></div></section>`;
+ ${cat === uso ? '' : `<button class="w forte" data-a="usar" data-v="${cat}">Usar este carro nas metas</button>`}
+ ${CUSTOS[cat].map(([t, l], i) => `<div class="card"><h2>${t}</h2><div class="campos">${l.map(([k, n, s]) => `<label for="k-${cat}-${k}">${n}${s ? `<small>${s}</small>` : ''}<input id="k-${cat}-${k}" data-k="${k}" data-cat="${cat}" inputmode="decimal" value="${txt(x[k])}"></label>`).join('')}${i ? `<label for="a-comb">Combustível (R$ por litro)<small>Vale para os dois carros.</small><input id="a-comb" data-c="comb" inputmode="decimal" value="${txt(c.comb)}"></label>` : ''}</div></div>`).join('')}
+ <p class="mut">Conta com ${rs(c.rh)} e ${nm(c.kmh)} km por hora nos dois carros. Mude em Ajustes.</p></section>`;
 }
 const CAMPOS = [
   ['rh', 'Mínimo por hora (R$)', 'Também é a previsão até você somar 10 horas.'],
@@ -599,7 +599,7 @@ const CAMPOS = [
 ];
 function vAjustes() {
   const c = S.c;
-  return `<section class="in"><h1>Ajustes</h1><p class="mut">Os valores iniciais são exemplos. Cada campo salva ao sair dele. A meta fica em Meta e os custos, em Carro.</p>
+  return `<section class="in"><p class="mut">Cada campo salva ao sair dele.</p>
  <div class="card"><div class="campos">  ${CAMPOS.map(([k, l, s]) => `<label for="a-${k}">${l}${s ? `<small>${s}</small>` : ''}<input id="a-${k}" data-c="${k}" inputmode="decimal" value="${txt(c[k])}"></label>`).join('')}
  <label for="a-placa">Final da placa<small>Para avisar do rodízio. Deixe vazio se não quiser.</small><input id="a-placa" data-c="placa" inputmode="numeric" maxlength="1" value="${esc(c.placa)}"></label></div></div>
  <div class="card"> <div><span class="lab">Medir km pelo GPS</span><div class="seg">${[
@@ -616,6 +616,7 @@ function tudo() {
     ([k, l]) =>
       `<button data-a="ir" data-v="${k}"${k === tela || (k === 'resumo' && tela === 'historico') ? ' aria-current="page"' : ''}>${icone(k)}<span>${l}</span></button>`,
   ).join('');
+  $('titulo').textContent = TELAS.find(([k]) => k === (tela === 'historico' ? 'resumo' : tela))[1];
   const y = $('tela').scrollTop;
   $('tela').innerHTML = {
     agora: vAgora,
@@ -634,7 +635,27 @@ function refazer() {
   const a = document.activeElement;
   if (!$('tela').contains(a) || !/INPUT|TEXTAREA/.test(a.tagName)) tudo();
 }
+function menu(aberto) {
+  document.body.classList.toggle('menu', aberto);
+  $('abre').setAttribute('aria-expanded', aberto);
+  $('tela').inert = aberto;
+  if (aberto) $('nav').querySelector('[aria-current]').focus();
+  else if ($('nav').contains(document.activeElement)) $('abre').focus();
+}
+// A faixa do topo some ao rolar para baixo e volta ao rolar para cima.
+let yAntes = 0;
+$('tela').addEventListener('scroll', () => {
+  const y = $('tela').scrollTop;
+  if (Math.abs(y - yAntes) < 8) return;
+  document.body.classList.toggle('some', y > yAntes && y > 60);
+  yAntes = y;
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.body.classList.contains('menu')) menu(false);
+});
 function ir(t) {
+  menu(false);
+  document.body.classList.remove('some');
   tela = t;
   tudo();
   $('tela').scrollTop = 0;
@@ -875,6 +896,7 @@ function baixar(nome, tipo, texto) {
 }
 const A = {
   ir: (v) => ir(v),
+  menu: () => menu(!document.body.classList.contains('menu')),
   iniciar: () => abrir({ tipo: 'iniciar', reg: (aqui && regiaoPerto(aqui)) ?? S.ui.reg }),
   novo: () => abrir({ tipo: 'editar', reg: S.ui.reg }),
   editar: (v) => abrir({ tipo: 'editar', id: v }),
