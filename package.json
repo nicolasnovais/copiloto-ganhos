@@ -1,0 +1,13 @@
+{
+  "name": "copiloto-ganhos",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "App web para motoristas de aplicativo acompanharem metas e ganhos",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
